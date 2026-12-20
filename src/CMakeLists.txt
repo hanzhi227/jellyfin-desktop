@@ -91,6 +91,10 @@ if(APPLE)
     PROPERTIES COMPILE_FLAGS -fno-objc-arc
   )
 
+  if(USE_STATIC_MPVQT)
+    set_source_files_properties(player/MetalUpscaleRenderer.mm PROPERTIES COMPILE_FLAGS -fobjc-arc)
+  endif()
+
   set(ICON_FILE ${CMAKE_SOURCE_DIR}/bundle/osx/${MACOSX_BUNDLE_ICON_FILE})
   list(APPEND RESOURCE_FILES ${ICON_FILE})
   set_source_files_properties(${ICON_FILE} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
@@ -221,6 +225,11 @@ target_link_libraries(jmp_core
 
 if(WIN32)
   target_link_libraries(jmp_core Qt6::GuiPrivate)
+endif()
+
+if(APPLE AND USE_STATIC_MPVQT)
+  target_compile_definitions(jmp_core PRIVATE HAVE_METAL_UPSCALE)
+  target_link_libraries(jmp_core "-framework Metal" "-framework IOSurface" "-framework OpenGL" "-weak_framework MetalFX")
 endif()
 
 if(LINUX_DBUS)

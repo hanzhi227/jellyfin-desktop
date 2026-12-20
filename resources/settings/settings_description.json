@@ -335,6 +335,13 @@
         "platforms_excluded": "oe_rpi"
       },
       {
+        "value": "metal_upscale",
+        "display_name": "MetalFX Upscaling (2x)",
+        "help": "Renders video at half the window resolution and upscales it 2x on the GPU with MetalFX Spatial. Sharper on SD and 1080p content in large windows. The default is disabled.",
+        "default": false,
+        "platforms": "osx"
+      },
+      {
         "value": "deinterlace",
         "display_name": "Deinterlace",
         "help": "Enables deinterlacing. The default is disabled.",
