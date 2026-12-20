@@ -158,7 +158,7 @@ QString Paths::socketName(const QString& serverName)
   QString profileName = ProfileManager::activeProfile().name();
   if (profileName.isEmpty())
     profileName = "default";
-  QString socketFile = QString("jellyfin-desktop.%1.%2").arg(profileName, serverName);
+  QString socketFile = QString("%1.%2.%3").arg(Names::DataName(), profileName, serverName);
 
 #ifdef Q_OS_UNIX
   QString runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
