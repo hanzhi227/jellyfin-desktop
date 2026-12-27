@@ -623,29 +623,33 @@ window.jmpInfo.settingsUpdate.push(function(section) {
     }
 });
 
-// MetalFX upscaling toggle in the player's settings (gear) menu, macOS only.
+// MetalFX upscaling (macOS only) and volume leveling toggles in the player's settings (gear) menu.
 // The menu is jellyfin-web's action sheet; it is identified by its "stats" (Playback Data) row.
 // shortcut: depends on jellyfin-web's action sheet markup, recheck if the row stops appearing.
-const metalUpscaleObserver = new MutationObserver(() => {
-    const video = window.jmpInfo.settings && window.jmpInfo.settings.video;
-    if (!video || !('metal_upscale' in video)) return;
+const playerToggles = [
+    { section: 'video', key: 'metal_upscale', id: 'metalupscale', label: 'MetalFX Upscaling (2x)' },
+    { section: 'audio', key: 'volume_leveling', id: 'volumeleveling', label: 'Volume Leveling' }
+];
+function addPlayerToggle({ section, key, id, label }) {
+    const values = window.jmpInfo.settings && window.jmpInfo.settings[section];
+    if (!values || !(key in values)) return;
 
     const stats = document.querySelector('.actionSheet .actionSheetMenuItem[data-id="stats"]');
-    if (!stats || stats.parentNode.querySelector('[data-id="metalupscale"]')) return;
+    if (!stats || stats.parentNode.querySelector(`[data-id="${id}"]`)) return;
 
     const item = stats.cloneNode(true);
-    item.setAttribute('data-id', 'metalupscale');
-    item.querySelector('.actionSheetItemText').textContent = 'MetalFX Upscaling (2x)';
+    item.setAttribute('data-id', id);
+    item.querySelector('.actionSheetItemText').textContent = label;
     let aside = item.querySelector('.actionSheetItemAsideText');
     if (!aside) {
         aside = document.createElement('div');
         aside.className = 'listItemAside actionSheetItemAsideText';
         item.appendChild(aside);
     }
-    aside.textContent = video.metal_upscale ? 'On' : 'Off';
+    aside.textContent = values[key] ? 'On' : 'Off';
     // The action sheet closes itself on any row click; we only flip the setting.
     item.addEventListener('click', () => {
-        video.metal_upscale = !video.metal_upscale;
+        values[key] = !values[key];
     });
     stats.parentNode.insertBefore(item, stats);
 
@@ -662,8 +666,9 @@ const metalUpscaleObserver = new MutationObserver(() => {
     };
     clamp();
     requestAnimationFrame(clamp);
-});
+}
+const playerToggleObserver = new MutationObserver(() => playerToggles.forEach(addPlayerToggle));
 // Scripts are injected at document creation, before <body> exists.
 document.addEventListener('DOMContentLoaded', () => {
-    metalUpscaleObserver.observe(document.body, { childList: true, subtree: true });
+    playerToggleObserver.observe(document.body, { childList: true, subtree: true });
 });

@@ -254,6 +254,12 @@
         "default": true
       },
       {
+        "value": "volume_leveling",
+        "display_name": "Volume Leveling",
+        "help": "Boosts quiet dialogue and softens loud effects. Does not apply to passthrough audio. The default is disabled.",
+        "default": false
+      },
+      {
         "value": "exclusive",
         "display_name": "Exclusive",
         "help": "Takes exclusive control of audio device. The default is disabled.",
