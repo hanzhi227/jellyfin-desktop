@@ -2,6 +2,8 @@
 #include "PlayerComponent.h"
 #include <MpvController>
 #include <QDebug>
+#include "settings/SettingsComponent.h"
+#include "settings/SettingsSection.h"
 
 MpvVideoItem::MpvVideoItem(QQuickItem *parent)
     : MpvAbstractItem(parent)
@@ -20,6 +22,16 @@ MpvVideoItem::MpvVideoItem(QQuickItem *parent)
     // Force desktop OpenGL and disable advanced features for compatibility with older GPUs
     Q_EMIT setProperty("gpu-api", "opengl");
     Q_EMIT setProperty("opengl-es", "no");
+#endif
+
+#ifdef HAVE_METAL_UPSCALE
+    auto readUpscale = [this]() {
+      m_upscale = SettingsComponent::Get().value(SETTINGS_SECTION_VIDEO, "metal_upscale").toBool();
+      update();
+    };
+    readUpscale();
+    if (auto* s = SettingsComponent::Get().getSection(SETTINGS_SECTION_VIDEO))
+      connect(s, &SettingsSection::valuesUpdated, this, readUpscale);
 #endif
 }
 

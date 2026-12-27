@@ -1267,6 +1267,15 @@ void PlayerComponent::setAudioConfiguration()
   // Make downmix more similar to PHT.
   m_mpv->setProperty( "audio-swresample-o", "surround_mix_level=1");
 
+  // Compressor then limiter, same chain as VScaler. "pre" keeps it ahead of the AC3 encoder.
+  bool leveling = SettingsComponent::Get().value(SETTINGS_SECTION_AUDIO, "volume_leveling").toBool();
+  if (leveling)
+    m_mpv->command(QStringList() << "af" << "pre" << "@leveling:lavfi=["
+                   "acompressor=threshold=0.063:ratio=4:attack=5:release=250:makeup=2.5:link=maximum,"
+                   "alimiter=limit=0.95:level=false:latency=true]");
+  else
+    m_mpv->command(QStringList() << "af" << "remove" << "@leveling");
+
   m_passthroughCodecs.clear();
 
   // passthrough doesn't make sense with basic type
@@ -1319,10 +1328,12 @@ void PlayerComponent::setAudioConfiguration()
   QString audioConfig = QString(QString("Audio Config - device: %1, ") +
                                         "channel layout: %2, " +
                                         "passthrough codecs: %3, " +
-                                        "ac3 transcoding: %4").arg(device.toString(),
+                                        "ac3 transcoding: %4, " +
+                                        "volume leveling: %5").arg(device.toString(),
                                                                    layout.toString(),
                                                                    passthroughCodecs.isEmpty() ? "none" : passthroughCodecs,
-                                                                   m_doAc3Transcoding ? "yes" : "no");
+                                                                   m_doAc3Transcoding ? "yes" : "no",
+                                                                   leveling ? "yes" : "no");
   qInfo() << qPrintable(audioConfig);
 }
 

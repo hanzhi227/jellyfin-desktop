@@ -26,14 +26,14 @@ codesign --force --deep -s - "${APP_BUNDLE}"
 echo "Creating DMG..."
 VERSION="$(cat "${PROJECT_ROOT}/VERSION")"
 ARCH="$(uname -m)"
-DMG_NAME="jellyfin-desktop-${ARCH}.dmg"
+DMG_NAME="jellyfin-desktop-upscaled-${ARCH}.dmg"
 rm -f "${DMG_NAME}"
 create-dmg \
-    --volname "Jellyfin Desktop v${VERSION}" \
+    --volname "Jellyfin Desktop Upscaled v${VERSION}" \
     --no-internet-enable \
     --window-size 500 300 \
     --icon-size 100 \
-    --icon "Jellyfin Desktop.app" 125 150 \
+    --icon "${APP_NAME}" 125 150 \
     --app-drop-link 375 150 \
     "${DMG_NAME}" "${APP_BUNDLE}"
 

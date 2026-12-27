@@ -77,9 +77,9 @@ list(APPEND RESOURCE_FILES ${CMAKE_CURRENT_BINARY_DIR}/qrc_resources.cpp)
 
 set(MACOSX_BUNDLE_ICON_FILE jellyfin.icns)
 set(MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION_STRING})
-set(MACOSX_BUNDLE_BUNDLE_NAME "Jellyfin")
+set(MACOSX_BUNDLE_BUNDLE_NAME "Jellyfin Upscaled")
 set(MACOSX_BUNDLE_BUNDLE_VERSION ${VERSION_STRING})
-set(MACOSX_BUNDLE_GUI_IDENTIFIER org.jellyfin.JellyfinDesktop)
+set(MACOSX_BUNDLE_GUI_IDENTIFIER io.github.hanzhi227.JellyfinDesktopUpscaled)
 
 if(APPLE)
   if(HAVE_UPDATER)
@@ -90,6 +90,10 @@ if(APPLE)
     input/apple/HIDRemote/HIDRemote.m
     PROPERTIES COMPILE_FLAGS -fno-objc-arc
   )
+
+  if(USE_STATIC_MPVQT)
+    set_source_files_properties(player/MetalUpscaleRenderer.mm PROPERTIES COMPILE_FLAGS -fobjc-arc)
+  endif()
 
   set(ICON_FILE ${CMAKE_SOURCE_DIR}/bundle/osx/${MACOSX_BUNDLE_ICON_FILE})
   list(APPEND RESOURCE_FILES ${ICON_FILE})
@@ -221,6 +225,11 @@ target_link_libraries(jmp_core
 
 if(WIN32)
   target_link_libraries(jmp_core Qt6::GuiPrivate)
+endif()
+
+if(APPLE AND USE_STATIC_MPVQT)
+  target_compile_definitions(jmp_core PRIVATE HAVE_METAL_UPSCALE)
+  target_link_libraries(jmp_core "-framework Metal" "-framework IOSurface" "-framework OpenGL" "-weak_framework MetalFX")
 endif()
 
 if(LINUX_DBUS)

@@ -43,6 +43,12 @@ OSStatus OSXUtils::SendAppleEventToSystemProcess(AEEventID eventToSendID)
 /////////////////////////////////////////////////////////////////////////////////////////
 void OSXUtils::SetCursorVisible(bool visible)
 {
+  // NSCursor counts hides, so a repeated hide would need several unhides to undo
+  static bool cursorVisible = true;
+  if (visible == cursorVisible)
+    return;
+  cursorVisible = visible;
+
   if (visible)
     [NSCursor unhide];
   else

@@ -622,3 +622,53 @@ window.jmpInfo.settingsUpdate.push(function(section) {
         }
     }
 });
+
+// MetalFX upscaling (macOS only) and volume leveling toggles in the player's settings (gear) menu.
+// The menu is jellyfin-web's action sheet; it is identified by its "stats" (Playback Data) row.
+// shortcut: depends on jellyfin-web's action sheet markup, recheck if the row stops appearing.
+const playerToggles = [
+    { section: 'video', key: 'metal_upscale', id: 'metalupscale', label: 'MetalFX Upscaling (2x)' },
+    { section: 'audio', key: 'volume_leveling', id: 'volumeleveling', label: 'Volume Leveling' }
+];
+function addPlayerToggle({ section, key, id, label }) {
+    const values = window.jmpInfo.settings && window.jmpInfo.settings[section];
+    if (!values || !(key in values)) return;
+
+    const stats = document.querySelector('.actionSheet .actionSheetMenuItem[data-id="stats"]');
+    if (!stats || stats.parentNode.querySelector(`[data-id="${id}"]`)) return;
+
+    const item = stats.cloneNode(true);
+    item.setAttribute('data-id', id);
+    item.querySelector('.actionSheetItemText').textContent = label;
+    let aside = item.querySelector('.actionSheetItemAsideText');
+    if (!aside) {
+        aside = document.createElement('div');
+        aside.className = 'listItemAside actionSheetItemAsideText';
+        item.appendChild(aside);
+    }
+    aside.textContent = values[key] ? 'On' : 'Off';
+    // The action sheet closes itself on any row click; we only flip the setting.
+    item.addEventListener('click', () => {
+        values[key] = !values[key];
+    });
+    stats.parentNode.insertBefore(item, stats);
+
+    // The sheet was positioned before this row existed; redo its window clamp (as actionSheet.ts does).
+    const sheet = item.closest('.actionSheet');
+    const clamp = () => {
+        if (!sheet.style.top) return; // fullscreen sheets are not positioned
+        // Layout sizes, not getBoundingClientRect: the entry animation scales the sheet.
+        const left = parseFloat(sheet.style.left), top = parseFloat(sheet.style.top);
+        const overflowX = left + sheet.offsetWidth - window.innerWidth;
+        const overflowY = top + sheet.offsetHeight - window.innerHeight;
+        if (overflowX > 0) sheet.style.left = Math.max(left - overflowX - 20, 10) + 'px';
+        if (overflowY > 0) sheet.style.top = Math.max(top - overflowY - 20, 10) + 'px';
+    };
+    clamp();
+    requestAnimationFrame(clamp);
+}
+const playerToggleObserver = new MutationObserver(() => playerToggles.forEach(addPlayerToggle));
+// Scripts are injected at document creation, before <body> exists.
+document.addEventListener('DOMContentLoaded', () => {
+    playerToggleObserver.observe(document.body, { childList: true, subtree: true });
+});
